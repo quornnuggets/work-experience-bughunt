@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ultimate Bug Hunt - Chaos Edition</title>
+
+<!-- Multiple stylesheets, one missing on purpose -->
+<link rel="stylesheet" href="reset.css">
+<link rel="stylesheet" href="ugly.csss"> <!-- typo: extra s -->
+<link rel="stylesheet" href="overrides.css">
+
+<!-- Inline style that's globally awful -->
+<style>
+/* Deafening font choices and inline styles to ensure chaos */
+body { font-family: 'Comic Sans MS', 'Impact', sans-serif; background: repeating-linear-gradient(45deg,#ff0,#ff0 10px,#f0f 10px,#f0f 20px); color: #050505; }
+.bad-shadow { text-shadow: 3px 3px 0 #f00, -2px -2px 0 #0f0; }
+</style>
+
+</head>
+<body onload="welcome();">
+
+<!-- Deprecated tags and non-semantic markup -->
+<center><h1 class="bad-shadow">WELCOME TO THE ULTIMATE BUG HUNT</h1></center>
+
+<!-- No skip link, bad keyboard access -->
+<nav role="navigation">
+  <a href="#home">home</a> |
+  <a href="#about">about</a> |
+  <a href="#contact">contact</a>
+</nav>
+
+<!-- Autoplay audio and hidden controls (accessibility nightmare) -->
+<audio id="annoy" autoplay loop>
+  <source src="audio/annoying-loop.mp3" type="audio/mpeg">
+  <!-- no fallback text -->
+</audio>
+
+<!-- Marquee and blink for maximum 90s vibes -->
+<marquee behavior="alternate" scrollamount="10">FREE PRIZE!! CLICK EVERYTHING!!!</marquee>
+<span style="text-decoration: blink;">blink blink blink</span>
+
+<main id="home">
+  <!-- Bad heading order: h3 before h2 -->
+  <h3>Spot the rubbish</h3>
+  <p class="low-contrast">Your home for all things buggy!</p>
+
+  <!-- Missing alt text and broken src for some images -->
+  <img src="images/real-deal.png" alt="deal pic">
+  <img src="images/missing.gif"> <!-- missing alt and file -->
+
+  <!-- Form with tabindex abuse, wrong input types, labels missing 'for' -->
+  <form id="contact" action="SUBMIT" method="GET" onsubmit="return fakeSubmit(this);">
+    <label>Name</label>
+    <input type="name" id="name" tabindex="5" />
+
+    <label for="email">Email</label>
+    <input id="email" type="text" tabindex="-1" placeholder="you@site" />
+
+    <!-- Invisible CAPTCHA image with no description -->
+    <img src="captcha.png" style="width:1px;height:1px;opacity:0;" aria-hidden="true">
+
+    <!-- Button without accessible name and with inline JS -->
+    <button onclick="popup('thanks')" aria-hidden="true">Send</button>
+  </form>
+
+  <!-- Links that open many windows/popups -->
+  <a href="#" onclick="openLots(); return false;">Click me for a surprise</a>
+
+  <!-- Hidden accessible attribute misuse -->
+  <div role="main" aria-hidden="true">
+    <p>Important content hidden from assistive tech.</p>
+  </div>
+
+  <!-- Duplicate IDs and invalid ARIA -->
+  <div id="dupe">First</div>
+  <div id="dupe">Second</div>
+
+  <!-- Fake table for layout with no headers -->
+  <table>
+    <tr><td>Deal</td><td>£999</td></tr>
+    <tr><td>Deal</td><td>£1999</td></tr>
+  </table>
+</main>
+
+<section id="about">
+  <h2>About</h2>
+  <p>This is a terrible website designed for you to find as many bugs as possible!</p>
+</section>
+
+<section id="contact">
+  <h2>Contact</h2>
+  <p>We may or may not read your messages.</p>
+</section>
+
+<!-- Annoying modal that is keyboard-unfriendly -->
+<div id="modal" style="display:none;" role="dialog" aria-modal="true" aria-label="Promo">
+  <button id="closeBtn" onclick="closeModal()">X</button>
+  <h2>Claim your prize!</h2>
+  <p>Enter your details — or don't.</p>
+  <button onclick="closeModal()">No thanks</button>
+</div>
+
+<!-- Lots of inline event handlers, globals, and buggy scripts -->
+<script src="scripts/loader.js"></script> <!-- okay file -->
+<script srcc="scripts/broken.js"></script>  <!-- intentional typo: srcc -->
+
+<script>
+/* Global vars and sloppy code */
+var GLOBAL = {};
+GLOBAL.counter = 0;
+
+// Welcome popup tries to focus an element that doesn't exist
+function welcome() {
+  alert('Welcome! This site is a mess. Good luck!');
+  try { document.getElementById('nonexistent').focus(); } catch(e) {}
+  // Start an interval that will never be cleared
+  setInterval(function(){ GLOBAL.counter++; console.log(GLOBAL.counter); }, 500);
+}
+
+// Intentionally broken submit handler
+function fakeSubmit(form) {
+  // inconsistent checks and assignment-in-if
+  var n = document.getElementById('name').value;
+  var e = document.getElementById('email').value;
+  if (n = '') { alert('Name required'); return false; } // BUG: assignment instead of comparison
+  if (!e.includes('@')) { alert('bad email'); return false; }
+  // Try to POST but method is GET — confusing for students
+  fetch('/api/send', {method: 'POST', body: JSON.stringify({n,e})})
+    .then(resp => resp.json())
+    .then(d => { if (d.ok = true) { alert('Maybe sent'); } else { alert('Nope'); } })
+    .catch(()=>{ /* silent */ });
+  return false;
+}
+
+function popup(msg) {
+  // opens annoying windows; may be blocked by browsers
+  window.open('https://example.com','_blank','width=200,height=200');
+  window.open('https://example.org','_blank','width=200,height=200');
+  alert('Popup: ' + msg);
+}
+
+function openLots() {
+  for (var i=0;i<3;i++) { window.open('about:blank'); }
+  return false;
+}
+
+// focus trap: add tabindex to everything
+var els = document.querySelectorAll('a,button,input');
+for (var i=0;i<els.length;i++) {
+  els[i].setAttribute('tabindex', '0');
+}
+
+/* Broken JSON reference (will throw when run) */
+var data = JSON.parse("{bad json}");
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,5 @@
+/* Overriding everything with worse choices */
+.low-contrast { color: #ddd; background: #fff; }
+nav a { font-size: 9px; display:inline-block; padding:2px 2px; }
+table { width: 100%; border-collapse: collapse; }
+table td { border: 10px dotted #0ff; padding: 20px; }

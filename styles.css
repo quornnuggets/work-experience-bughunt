@@ -1,0 +1,4 @@
+body {font-family: Arial, sans-serif;}
+.low-contrast {color:#bbb;background:#fff;}
+main {width:1200px;margin:20px auto;}
+input:focus {outline:none;}

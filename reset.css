@@ -1,0 +1,3 @@
+/* Minimal reset that is fine but will be overridden by awful styles */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html,body { height: 100%; }
